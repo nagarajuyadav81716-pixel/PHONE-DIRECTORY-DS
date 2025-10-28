@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Directory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        .menu {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .menu-btn:active {
+            transform: translateY(0);
+        }
+
+        .form-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-submit {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #5568d3;
+        }
+
+        .btn-cancel {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-cancel:hover {
+            background: #d0d0d0;
+        }
+
+        .contacts-list {
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .contacts-list.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .contact-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .contact-item:hover {
+            transform: translateX(5px);
+            background: #e9ecef;
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .contact-phone {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📞 Phone Directory</h1>
+        
+        <div id="message"></div>
+        
+        <div id="mainMenu" class="menu">
+            <button class="menu-btn" onclick="showSection('add')">➕ Add Contact</button>
+            <button class="menu-btn" onclick="showSection('search')">🔍 Search Contact</button>
+            <button class="menu-btn" onclick="showSection('display')">📋 Display All Contacts</button>
+        </div>
+
+        <!-- Add Contact Form -->
+        <div id="addSection" class="form-section">
+            <h2>Add New Contact</h2>
+            <div class="input-group">
+                <label>Name:</label>
+                <input type="text" id="addName" placeholder="Enter name">
+            </div>
+            <div class="input-group">
+                <label>Phone Number:</label>
+                <input type="tel" id="addPhone" placeholder="Enter phone number">
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-submit" onclick="addContact()">Add Contact</button>
+                <button class="btn btn-cancel" onclick="showMenu()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Search Contact Form -->
+        <div id="searchSection" class="form-section">
+            <h2>Search Contact</h2>
+            <div class="input-group">
+                <label>Name:</label>
+                <input type="text" id="searchName" placeholder="Enter name to search" oninput="searchContact()">
+            </div>
+            <div id="searchResults"></div>
+            <div class="btn-group">
+                <button class="btn btn-cancel" onclick="showMenu()">Back to Menu</button>
+            </div>
+        </div>
+
+        <!-- Display All Contacts -->
+        <div id="displaySection" class="contacts-list">
+            <h2>All Contacts</h2>
+            <div id="contactsList"></div>
+            <div class="btn-group">
+                <button class="btn btn-cancel" onclick="showMenu()">Back to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let contacts = {};
+
+        function showSection(section) {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.querySelectorAll('.form-section, .contacts-list').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            if (section === 'add') {
+                document.getElementById('addSection').classList.add('active');
+                document.getElementById('addName').focus();
+            } else if (section === 'search') {
+                document.getElementById('searchSection').classList.add('active');
+                document.getElementById('searchName').focus();
+            } else if (section === 'display') {
+                displayAllContacts();
+            }
+        }
+
+        function showMenu() {
+            document.querySelectorAll('.form-section, .contacts-list').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById('mainMenu').style.display = 'grid';
+            clearMessage();
+            clearInputs();
+        }
+
+        function showMessage(text, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => clearMessage(), 3000);
+        }
+
+        function clearMessage() {
+            document.getElementById('message').innerHTML = '';
+        }
+
+        function clearInputs() {
+            document.getElementById('addName').value = '';
+            document.getElementById('addPhone').value = '';
+            document.getElementById('searchName').value = '';
+            document.getElementById('searchResults').innerHTML = '';
+        }
+
+        function addContact() {
+            const name = document.getElementById('addName').value.trim();
+            const phone = document.getElementById('addPhone').value.trim();
+
+            if (!name || !phone) {
+                showMessage('Please enter both name and phone number!', 'error');
+                return;
+            }
+
+            if (contacts[name]) {
+                showMessage('Contact already exists!', 'error');
+                return;
+            }
+
+            contacts[name] = phone;
+            showMessage(`Contact "${name}" added successfully!`, 'success');
+            clearInputs();
+        }
+
+        function searchContact() {
+            const searchName = document.getElementById('searchName').value.trim();
+            const resultsDiv = document.getElementById('searchResults');
+
+            if (!searchName) {
+                resultsDiv.innerHTML = '';
+                return;
+            }
+
+            const found = Object.keys(contacts).filter(name => 
+                name.toLowerCase().includes(searchName.toLowerCase())
+            );
+
+            if (found.length === 0) {
+                resultsDiv.innerHTML = '<div class="empty-state">No contacts found</div>';
+            } else {
+                resultsDiv.innerHTML = found.map(name => `
+                    <div class="contact-item">
+                        <div class="contact-info">
+                            <div class="contact-name">${name}</div>
+                            <div class="contact-phone">${contacts[name]}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function displayAllContacts() {
+            const listDiv = document.getElementById('contactsList');
+            const displaySection = document.getElementById('displaySection');
+            displaySection.classList.add('active');
+
+            const sortedNames = Object.keys(contacts).sort();
+
+            if (sortedNames.length === 0) {
+                listDiv.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <div>No contacts yet. Add your first contact!</div>
+                    </div>
+                `;
+            } else {
+                listDiv.innerHTML = sortedNames.map(name => `
+                    <div class="contact-item">
+                        <div class="contact-info">
+                            <div class="contact-name">${name}</div>
+                            <div class="contact-phone">${contacts[name]}</div>
+                        </div>
+                        <button class="delete-btn" onclick="deleteContact('${name}')">Delete</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function deleteContact(name) {
+            if (confirm(`Are you sure you want to delete ${name}?`)) {
+                delete contacts[name];
+                showMessage(`Contact "${name}" deleted successfully!`, 'success');
+                displayAllContacts();
+            }
+        }
+
+        // Add some sample contacts to demonstrate
+        contacts['Alice'] = '9876543210';
+        contacts['Bob'] = '9876501234';
+    </script>
+</body>
+</html>
